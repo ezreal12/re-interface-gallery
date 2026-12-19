@@ -1,0 +1,38 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Component {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  previewUrl  String?
+  code        String?
+  createdAt   DateTime  @default(now())
+
+  // 관계
+  category    Category  @relation(fields: [categoryId], references: [id])
+  categoryId  Int
+
+  tags        Tag[]     @relation("ComponentTags")
+}
+
+model Category {
+  id         Int         @id @default(autoincrement())
+  name       String       @unique
+  components Component[]
+}
+
+model Tag {
+  id         Int         @id @default(autoincrement())
+  name       String       @unique
+  components Component[] @relation("ComponentTags")
+}
+

@@ -1,0 +1,101 @@
+version: '3.8'
+
+services:
+  # UI Component Gallery Application
+  gallery:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ui-component-gallery
+    ports:
+      - "3000:3000"
+    environment:
+      # Application
+      - VITE_APP_ENV=production
+      - VITE_APP_NAME=UI Component Gallery
+      - VITE_APP_VERSION=0.1.0
+
+      # API
+      - VITE_API_URL=http://api:3001
+      - VITE_API_TIMEOUT=30000
+
+      # Features
+      - VITE_ENABLE_ANALYTICS=false
+      - VITE_ENABLE_ERROR_REPORTING=false
+
+      # Security
+      - VITE_ENABLE_HTML_SANITIZATION=true
+      - VITE_ENABLE_IFRAME_SANDBOX=true
+
+      # Performance
+      - VITE_ENABLE_LAZY_LOADING=true
+      - VITE_ENABLE_SERVICE_WORKER=false
+
+      # Debug
+      - VITE_DEBUG_MODE=false
+    volumes:
+      - ./dist:/app/dist:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - gallery-network
+
+  # Nginx Reverse Proxy (Optional)
+  nginx:
+    image: nginx:alpine
+    container_name: ui-gallery-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - gallery
+    restart: unless-stopped
+    networks:
+      - gallery-network
+    environment:
+      - BACKEND_HOST=gallery
+      - BACKEND_PORT=3000
+
+  # Optional: PostgreSQL Database (for future backend)
+  # db:
+  #   image: postgres:15-alpine
+  #   container_name: gallery-db
+  #   environment:
+  #     - POSTGRES_USER=gallery
+  #     - POSTGRES_PASSWORD=${DB_PASSWORD:?set DB_PASSWORD in environment}
+  #     - POSTGRES_DB=gallery_db
+  #   volumes:
+  #     - db_data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+  #   networks:
+  #     - gallery-network
+  #   restart: unless-stopped
+
+  # Optional: Redis Cache (for future implementation)
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: gallery-redis
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis_data:/data
+  #   networks:
+  #     - gallery-network
+  #   restart: unless-stopped
+
+networks:
+  gallery-network:
+    driver: bridge
+
+volumes:
+  # db_data:
+  # redis_data:

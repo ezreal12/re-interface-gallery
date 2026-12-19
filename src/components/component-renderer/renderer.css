@@ -1,0 +1,208 @@
+.component-renderer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.component-renderer--loading {
+  background-color: #f9fafb;
+}
+
+.component-renderer--error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.component-renderer__frame {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.component-renderer__loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(249, 250, 251, 0.95);
+  z-index: 10;
+}
+
+.component-renderer__spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #e5e7eb;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: component-renderer-spin 0.8s linear infinite;
+}
+
+@keyframes component-renderer-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.component-renderer__loading-text {
+  margin-top: 16px;
+  font-size: 14px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.component-renderer__error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+  width: 100%;
+  height: 100%;
+}
+
+.component-renderer__error-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.8;
+}
+
+.component-renderer__error-message {
+  font-size: 14px;
+  color: #dc2626;
+  font-weight: 500;
+  max-width: 400px;
+  line-height: 1.5;
+}
+
+.sandbox-frame {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.renderer-error-boundary {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+}
+
+.renderer-error-boundary__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  text-align: center;
+}
+
+.renderer-error-boundary__icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.8;
+}
+
+.renderer-error-boundary__title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #991b1b;
+  margin-bottom: 8px;
+}
+
+.renderer-error-boundary__message {
+  font-size: 14px;
+  color: #dc2626;
+  max-width: 400px;
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .component-renderer {
+    min-height: 200px;
+  }
+
+  .component-renderer__error,
+  .renderer-error-boundary__content {
+    padding: 24px 16px;
+  }
+
+  .component-renderer__error-icon,
+  .renderer-error-boundary__icon {
+    font-size: 36px;
+  }
+
+  .renderer-error-boundary__title {
+    font-size: 16px;
+  }
+
+  .component-renderer__error-message,
+  .renderer-error-boundary__message {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .component-renderer {
+    background-color: #1f2937;
+  }
+
+  .component-renderer--loading {
+    background-color: #111827;
+  }
+
+  .component-renderer--error {
+    background-color: #7f1d1d;
+    border-color: #991b1b;
+  }
+
+  .component-renderer__loading {
+    background-color: rgba(17, 24, 39, 0.95);
+  }
+
+  .component-renderer__spinner {
+    border-color: #374151;
+    border-top-color: #60a5fa;
+  }
+
+  .component-renderer__loading-text {
+    color: #9ca3af;
+  }
+
+  .component-renderer__error-message {
+    color: #fca5a5;
+  }
+
+  .renderer-error-boundary {
+    background-color: #7f1d1d;
+    border-color: #991b1b;
+  }
+
+  .renderer-error-boundary__title {
+    color: #fca5a5;
+  }
+
+  .renderer-error-boundary__message {
+    color: #fecaca;
+  }
+}
