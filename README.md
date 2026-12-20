@@ -1,185 +1,94 @@
-# UI Component Gallery Demo
+# re-interface-gallery
 
-> 웹 디자이너들이 만든 HTML/CSS/JS 컴포넌트를 안전하게 렌더링하고 갤러리 형식으로 전시하는 React 기반 데모 애플리케이션입니다.
+Last updated: 2026-12-20
 
-## 🎯 주요 기능
+웹 디자이너가 작성한 HTML/CSS/JS 컴포넌트를 iframe 샌드박스로 안전하게 렌더링하고 갤러리 형태로 전시·검색·조회하는 React 기반 컴포넌트 갤러리입니다.
 
-- **갤러리 그리드**: 반응형 레이아웃으로 컴포넌트 프리뷰 표시
-- **안전한 렌더링**: iframe 샌드박스를 통한 격리된 HTML/CSS/JS 실행
-- **상세 정보**: 모달에서 컴포넌트 코드와 메타데이터 조회 (문법 강조 기능)
-- **검색 및 필터**: 컴포넌트 검색, 태그/카테고리 필터링
-- **다크/라이트 모드**: 테마 전환 지원
-- **Type Safe**: TypeScript strict 모드 적용
-- **성능 최적화**: 컴포넌트 lazy loading, 메모이제이션
+## 주요 기능
 
-## 🚀 빠른 시작
+- **갤러리 그리드**: 반응형 레이아웃으로 컴포넌트 카드 표시 (`src/components/gallery/`)
+- **안전한 렌더링**: `SandboxFrame` 기반 iframe 격리와 DOMPurify 새니타이제이션 (`src/components/component-renderer/`, `src/utils/sanitizer.ts`)
+- **상세 조회**: 모달에서 컴포넌트 프리뷰·코드(Prism.js 문법 강조)·메타데이터 확인 (`src/components/detail-modal/`)
+- **검색 및 필터**: 검색어 입력과 태그/카테고리 필터 (`src/components/gallery/SearchInput.tsx`, `FilterBar.tsx`)
+- **컴포넌트 추가 폼**: 폼 검증 후 스토어에 컴포넌트 추가 (`src/components/input-form/`, `src/hooks/useComponentHandlers.ts`)
+- **다크/라이트 테마**: 헤더의 테마 토글 (`src/App.tsx`, `src/hooks/useUIStore.ts`)
+- **상태 관리**: Zustand 스토어 및 Error Boundary (`src/hooks/`, `src/components/component-renderer/RendererErrorBoundary.tsx`)
+- **SQLite 스키마**: Prisma로 정의된 `Component`/`Category`/`Tag` 모델 (`prisma/schema.prisma`, `server/db.ts`)
+
+## 빠른 시작
 
 ```bash
-npm install          # 의존성 설치
-npm run dev          # 개발 서버 시작 (http://localhost:5173)
-npm run build        # 프로덕션 빌드
+npm install     # 의존성 설치 (CI에서는 npm ci 사용)
+npm run dev     # 개발 서버 시작 (vite.config.ts 기준 http://localhost:3000)
+npm run build   # tsc && vite build
+npm run preview # 빌드 결과 미리보기
 ```
 
-## 🛠️ 기술 스택
+## 주요 스크립트
 
-| 분류 | 기술 |
-|------|------|
-| **Framework** | React 18.3+, TypeScript 5.3+ |
-| **Build Tool** | Vite 5.0+ |
-| **Styling** | Tailwind CSS 3.4+ |
-| **State Management** | Zustand 4.5+ |
-| **Testing** | Vitest + Testing Library |
-| **Code Quality** | ESLint + Prettier |
-| **Security** | DOMPurify, iframe sandbox |
+| 명령 | 설명 |
+|---|---|
+| `npm run dev` | Vite 개발 서버 (`server.port: 3000`, `open: true`) |
+| `npm run build` | TypeScript 컴파일 후 Vite 프로덕션 빌드 (`dist/`) |
+| `npm run test` | Vitest 실행 |
+| `npm run test:ui` | Vitest UI 실행 |
+| `npm run coverage` | Vitest 커버리지 측정 |
+| `npm run lint` | `eslint src --ext ts,tsx` |
+| `npm run format` | `prettier --write .` |
 
-## 📊 프로젝트 구조
+타입 검사는 별도 npm 스크립트가 없으며 CI에서 `npx tsc --noEmit`으로 실행합니다.
+
+## 저장소 구조
 
 ```
 src/
-├── components/          # React 컴포넌트
-│   ├── GalleryContainer.tsx
-│   ├── GalleryItem.tsx
-│   ├── DetailModal.tsx
-│   ├── CodeViewer.tsx
-│   ├── SafeRenderer.tsx
-│   └── ErrorBoundary.tsx
-├── hooks/              # 커스텀 훅
-├── modules/            # 비즈니스 로직
-│   ├── component-loader/
-│   ├── renderer/
-│   ├── validation/
-│   └── ui-state/
-├── utils/              # 유틸리티 함수
-├── types/              # TypeScript 타입
-├── mocks/              # Mock 데이터
-├── config/             # 설정 상수
-├── App.tsx
-└── main.tsx
+├── components/          # gallery, detail-modal, component-renderer, input-form, ui, common
+├── hooks/               # Zustand 스토어 및 커스텀 훅
+├── modules/             # component-api, component-validator, sandbox-manager 등 로직
+├── utils/               # sanitizer, code-formatter, script-extractor 등
+├── types/               # TypeScript 타입 정의
+├── mocks/               # Mock 컴포넌트/데이터/에러
+└── config/              # 앱 설정 및 상수
+server/                  # Prisma 클라이언트(db.ts) 및 조회 테스트 스크립트(test.ts)
+prisma/                  # SQLite용 schema.prisma 및 마이그레이션
+docs/                    # API 통합 예시, 상태 관리·렌더링 흐름 분석, 구현 가이드
+.github/workflows/       # CI(ci.yml), Netlify/Vercel 배포, 성능 측정 워크플로
+Dockerfile               # 멀티스테이지 빌드 (node:18-alpine, 3000 포트)
+docker-compose.yml       # gallery + nginx 서비스 정의
 ```
 
-## 📚 문서
+루트의 `SETUP_GUIDE.md`, `USER_GUIDE.md`, `DEPLOYMENT_GUIDE.md`, `FEATURE_SPECIFICATION.md` 등에 상세 문서가 있습니다.
 
-- **[USER_GUIDE.md](./USER_GUIDE.md)** - 사용자 가이드 및 기능 설명
-- **[FEATURE_SPECIFICATION.md](./FEATURE_SPECIFICATION.md)** - 기능 명세서
-- **[SETUP_GUIDE.md](./SETUP_GUIDE.md)** - 개발 환경 설정
-- **[DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)** - 배포 가이드
+## 기술 스택
 
-## 📦 배포
+| 분류 | 기술 |
+|---|---|
+| Framework | React `^18.3.1`, TypeScript `^5.9.3` |
+| Build | Vite `^5.0.11` |
+| Styling | Tailwind CSS `^3.4.1` |
+| State | Zustand `^4.5.0` |
+| Validation | zod `^3.22.4`, uuid `^9.0.1` |
+| Security | DOMPurify `^3.0.8`, iframe sandbox |
+| Code highlight | Prism.js `^1.29.0` |
+| Data | Prisma `^7.1.0`, SQLite, better-sqlite3 `^12.5.0` |
+| Test/Quality | Vitest `^1.0.4`, Testing Library, ESLint `^8.54.0`, Prettier `^3.1.0` |
 
-### 클라우드 배포
-- **Vercel** (권장): Next.js 최적화 (별도 구성 가능)
-- **Netlify**: GitHub 자동 연동
-- **GitHub Pages**: 정적 호스팅
-
-### 셀프 호스팅
-- **Docker**: 컨테이너 배포
-- **Node.js**: Express 서버
-- **서버리스**: AWS Lambda, Google Cloud Functions
-
-자세한 배포 방법은 [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)를 참고하세요.
-
-## 🔄 향후 계획
-
-### Phase 2: 백엔드 통합
-- 실제 API 연동
-- 사용자 인증
-- 컴포넌트 업로드 기능
-
-### Phase 3: AI 기능
-- AI 기반 컴포넌트 분석
-- 자동 메타데이터 생성
-- 컴포넌트 추천 시스템
-
-### Phase 4: 고급 기능
-- 컴포넌트 버전 관리
-- 협업 편집 기능
-- 컴포넌트 마켓플레이스
-
-## 🔐 보안 기능
-
-- **HTML 새니타이제이션**: DOMPurify를 통한 XSS 방지
-- **iframe 격리**: 렌더링된 컴포넌트의 DOM 접근 제한
-- **CSP 헤더**: Content Security Policy 적용
-- **Type Safety**: TypeScript strict 모드로 런타임 에러 사전 방지
-
-## 📈 성능
-
-- **번들 크기**: ~150KB (gzip)
-- **초기 로딩**: < 2초 (3G Fast 기준)
-- **Lighthouse**: 90+ 점수 목표
-- **Core Web Vitals**: 최적화
-
-## 🧪 테스트
+## Docker
 
 ```bash
-npm run test         # 단위 테스트 실행
-npm run test:ui      # 테스트 UI 열기
-npm run coverage     # 커버리지 리포트
+docker compose up --build
 ```
 
-목표: 90% 이상 코드 커버리지
+`Dockerfile`은 `node:18-alpine` 멀티스테이지 빌드로 `dist/`를 생성하고 `serve -s dist -l 3000`으로 실행합니다. `docker-compose.yml`은 `gallery`(3000)와 선택적 `nginx`(80/443) 서비스를 정의합니다.
 
-## 🔧 개발 명령어
+## 환경 변수
 
-```bash
-npm run dev          # 개발 서버 시작
-npm run build        # 프로덕션 빌드
-npm run preview      # 빌드 결과 미리보기
-npm run lint         # ESLint 실행
-npm run format       # Prettier 포맷팅
-npm run type-check   # TypeScript 타입 검사
-```
+`.env.example`에 `VITE_APP_ENV`, `VITE_API_URL`, `VITE_API_TIMEOUT`, 기능 플래그(`VITE_ENABLE_*`), 렌더링/성능 설정 등 예시 값이 정리되어 있습니다. 실제 `.env*` 파일은 커밋하지 않습니다.
 
-## 💻 브라우저 지원
+## 요구사항 및 주의사항
 
-| 브라우저 | 버전 |
-|---------|------|
-| Chrome | 90+ |
-| Firefox | 88+ |
-| Safari | 14+ |
-| Edge | 90+ |
-
-## 👥 기여 가이드
-
-기여해 주셔서 감사합니다!
-
-1. **Fork** 저장소
-2. **Feature 브랜치** 생성: `git checkout -b feature/amazing-feature`
-3. **변경사항 커밋**: `git commit -m 'Add amazing feature'`
-4. **브랜치 Push**: `git push origin feature/amazing-feature`
-5. **Pull Request** 생성
-
-### 개발 가이드라인
-- ESLint 규칙 준수
-- TypeScript strict 모드 유지
-- 테스트 커버리지 90% 이상 유지
-- Prettier로 포맷팅
-- 의미 있는 커밋 메시지 작성
-
-## 📄 라이선스
-
-MIT - 자유롭게 사용, 수정, 배포 가능합니다.
-
-## 🙋 지원 및 피드백
-
-- **버그 리포트**: [GitHub Issues](https://github.com/yourusername/ui-component-gallery/issues)
-- **기능 제안**: Discussions에서 토론
-- **문의사항**: 이슈 또는 이메일 연락
-
----
-
-## 시작 체크리스트
-
-- [ ] Node.js 18+ 설치 확인
-- [ ] `npm install` 실행
-- [ ] `npm run dev` 서버 시작
-- [ ] http://localhost:5173 접속
-- [ ] 갤러리 컴포넌트 표시 확인
-- [ ] 상세 모달 열기 테스트
-- [ ] 검색/필터 기능 테스트
-
-**배포 준비**는 [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)를 참고하세요.
-
----
-
-**현재 버전**: 0.1.0 | **마지막 업데이트**: 2025년 11월
+- Node.js 18 이상이 필요합니다 (Dockerfile `node:18-alpine`, CI matrix `18.x`/`20.x` 기준).
+- CI(`.github/workflows/ci.yml`)는 `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm run test -- --run`, `npm run coverage`, `npm run build`를 실행합니다.
+- `prisma/schema.prisma`의 datasource에는 `url`이 지정되어 있지 않으므로 DB를 실제로 사용할 때는 환경에 맞게 설정해야 합니다.
+- 현재 UI의 컴포넌트 목록/추가는 `src/mocks/`와 클라이언트 상태(Zustand)를 기반으로 동작하며, `server/`에는 Prisma 클라이언트와 조회 테스트 스크립트만 있습니다.
+- 이 저장소에는 LICENSE 파일이 포함되어 있지 않습니다.
